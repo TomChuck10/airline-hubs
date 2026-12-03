@@ -13,6 +13,7 @@ x-spark: &spark
     - ./data:/data
     - ./spark:/opt/jobs
     - ./analysis:/opt/analysis
+    - ./scripts:/opt/scripts
     - ./docker/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
 
 x-spark-dependent: &spark-dependent
