@@ -151,6 +151,14 @@ docker compose up -d
 
 Ograniczenia: awaria jest symulowana zatrzymaniem kontenera na jednej maszynie, a ZooKeeper działa w jednej instancji (w produkcji są trzy). Podczas przełączenia (1-2 minuty) nie da się zlecać nowych aplikacji, a już działające nie są przerywane.
 
+## Raport Power BI (Etap 7)
+
+```
+docker compose exec spark-client python3 /opt/scripts/export_powerbi.py
+```
+
+Skrypt przygotowuje tabele pod model Power BI w `data/powerbi/` (Parquet oraz CSV): lotniska z metrykami hubów, trasy, opóźnienia i odwołania wg miesiąca, wyniki p-hub oraz benchmark. Raport ma 6 stron: przegląd sieci, ranking hubów, walidacja, optymalna siatka (p-hub), opóźnienia i odwołania, skalowanie i HA. Import, model, miary DAX, układ stron i wartości kontrolne opisuje `docs/powerbi.md`, motyw kolorów jest w `powerbi/theme.json`, a gotowy raport zapisuj jako `powerbi/airline-hubs.pbix`.
+
 ## Zatrzymanie
 
 ```
@@ -166,5 +174,5 @@ analysis/      networkx, p-hub median (w kontenerach jako /opt/analysis)
 scripts/       skrypty pomocnicze, m.in. pobieranie danych (w kontenerach jako /opt/scripts)
 powerbi/       plik .pbix
 docs/          PDF i materiały do prezentacji
-data/          dane poza repozytorium (w kontenerach jako /data): raw/, processed/, gold/
+data/          dane poza repozytorium (w kontenerach jako /data): raw/, processed/, gold/, benchmark/, powerbi/
 ```

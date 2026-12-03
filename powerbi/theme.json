@@ -1,0 +1,22 @@
+{
+  "name": "Airline hubs",
+  "dataColors": ["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2", "#EC4647"],
+  "background": "#FFFFFF",
+  "foreground": "#191919",
+  "tableAccent": "#257DE0",
+  "good": "#0AAC23",
+  "neutral": "#FBB315",
+  "bad": "#DC3C3D",
+  "minimum": "#CCE3FD",
+  "center": "#84B9F3",
+  "maximum": "#0E3D7E",
+  "foregroundNeutralSecondary": "#666666",
+  "backgroundLight": "#F9F9F9",
+  "backgroundNeutral": "#E7E7E7",
+  "textClasses": {
+    "callout": {"fontFace": "Segoe UI Semibold"},
+    "title": {"fontFace": "Segoe UI Semibold"},
+    "header": {"fontFace": "Segoe UI"},
+    "label": {"fontFace": "Segoe UI"}
+  }
+}
