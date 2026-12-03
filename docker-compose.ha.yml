@@ -1,0 +1,63 @@
+x-ha-options: &ha-options
+  SPARK_DAEMON_JAVA_OPTS: "-Dspark.deploy.recoveryMode=ZOOKEEPER -Dspark.deploy.zookeeper.url=zookeeper:2181 -Dspark.deploy.zookeeper.dir=/spark"
+
+x-ha-volumes: &ha-volumes
+  - ./data:/data
+  - ./spark:/opt/jobs
+  - ./analysis:/opt/analysis
+  - ./scripts:/opt/scripts
+  - ./docker/spark-defaults-ha.conf:/opt/spark/conf/spark-defaults.conf:ro
+
+services:
+  zookeeper:
+    image: zookeeper:3.9
+    container_name: zookeeper
+    hostname: zookeeper
+    networks:
+      - spark-net
+
+  spark-master:
+    environment: *ha-options
+    depends_on:
+      - zookeeper
+    command: ["bash", "-c", "until (echo > /dev/tcp/zookeeper/2181) 2>/dev/null; do sleep 1; done; exec /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master --host spark-master --port 7077 --webui-port 8080"]
+    volumes: *ha-volumes
+
+  spark-master-2:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: airline-hubs-spark:latest
+    user: root
+    init: true
+    container_name: spark-master-2
+    hostname: spark-master-2
+    networks:
+      - spark-net
+    environment: *ha-options
+    depends_on:
+      - zookeeper
+    command: ["bash", "-c", "until (echo > /dev/tcp/zookeeper/2181) 2>/dev/null; do sleep 1; done; exec /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master --host spark-master-2 --port 7077 --webui-port 8080"]
+    volumes: *ha-volumes
+    ports:
+      - "8090:8080"
+
+  spark-worker-1:
+    depends_on:
+      - spark-master-2
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--host", "spark-worker-1", "--cores", "2", "--memory", "4g", "--webui-port", "8081", "spark://spark-master:7077,spark-master-2:7077"]
+
+  spark-worker-2:
+    depends_on:
+      - spark-master-2
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--host", "spark-worker-2", "--cores", "2", "--memory", "4g", "--webui-port", "8081", "spark://spark-master:7077,spark-master-2:7077"]
+
+  spark-worker-3:
+    depends_on:
+      - spark-master-2
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--host", "spark-worker-3", "--cores", "2", "--memory", "4g", "--webui-port", "8081", "spark://spark-master:7077,spark-master-2:7077"]
+
+  spark-client:
+    depends_on:
+      - spark-master-2
+    volumes: *ha-volumes
