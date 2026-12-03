@@ -1,0 +1,66 @@
+name: airline-hubs
+
+x-spark: &spark
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: airline-hubs-spark:latest
+  user: root
+  init: true
+  networks:
+    - spark-net
+  volumes:
+    - ./data:/data
+    - ./spark:/opt/jobs
+    - ./analysis:/opt/analysis
+    - ./docker/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+
+x-spark-dependent: &spark-dependent
+  <<: *spark
+  depends_on:
+    - spark-master
+
+services:
+  spark-master:
+    <<: *spark
+    container_name: spark-master
+    hostname: spark-master
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master", "--port", "7077", "--webui-port", "8080"]
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+
+  spark-worker-1:
+    <<: *spark-dependent
+    container_name: spark-worker-1
+    hostname: spark-worker-1
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--host", "spark-worker-1", "--cores", "2", "--memory", "4g", "--webui-port", "8081", "spark://spark-master:7077"]
+    ports:
+      - "8081:8081"
+
+  spark-worker-2:
+    <<: *spark-dependent
+    container_name: spark-worker-2
+    hostname: spark-worker-2
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--host", "spark-worker-2", "--cores", "2", "--memory", "4g", "--webui-port", "8081", "spark://spark-master:7077"]
+    ports:
+      - "8082:8081"
+
+  spark-worker-3:
+    <<: *spark-dependent
+    container_name: spark-worker-3
+    hostname: spark-worker-3
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--host", "spark-worker-3", "--cores", "2", "--memory", "4g", "--webui-port", "8081", "spark://spark-master:7077"]
+    ports:
+      - "8083:8081"
+
+  spark-client:
+    <<: *spark-dependent
+    container_name: spark-client
+    hostname: spark-client
+    command: ["sleep", "infinity"]
+    ports:
+      - "4040:4040"
+
+networks:
+  spark-net: {}
